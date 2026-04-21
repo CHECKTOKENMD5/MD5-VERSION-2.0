@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>CHECK TOKEN MD5 PRO</title>
+
+<style>
+
+body{
+font-family:Segoe UI;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+margin:0;
+transition:0.4s;
+}
+
+.dark{
+background:#121212;
+color:white;
+}
+
+.box{
+background:white;
+padding:30px;
+border-radius:15px;
+width:540px;
+box-shadow:0 15px 40px rgba(0,0,0,0.4);
+animation:fade .6s;
+transition:0.4s;
+}
+
+.dark .box{
+background:#1e1e1e;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(20px)}
+to{opacity:1}
+}
+
+h2{
+text-align:center;
+margin-bottom:20px;
+}
+
+input{
+width:100%;
+padding:12px;
+border-radius:8px;
+border:1px solid #ccc;
+margin-bottom:10px;
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+background:#1976d2;
+color:white;
+border-radius:8px;
+cursor:pointer;
+font-size:16px;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+box-shadow:0 6px 20px rgba(0,0,0,0.3);
+background:#0d47a1;
+}
+
+.result{
+margin-top:15px;
+background:#f3f5f7;
+padding:15px;
+border-radius:10px;
+}
+
+.dark .result{
+background:#2b2b2b;
+}
+
+.history{
+margin-top:10px;
+max-height:130px;
+overflow:auto;
+font-size:14px;
+}
+
+.stat{
+margin-top:10px;
+font-size:14px;
+}
+
+.green{color:#00c853;font-weight:bold}
+.red{color:#ff1744;font-weight:bold}
+
+.toggle{
+position:absolute;
+top:15px;
+right:20px;
+font-size:20px;
+cursor:pointer;
+}
+
+.lang{
+position:absolute;
+top:15px;
+left:20px;
+}
+
+#login{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#000000e0;
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:999;
+}
+
+.loginBox{
+background:white;
+padding:30px;
+border-radius:10px;
+width:300px;
+text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="login">
+<div class="loginBox">
+
+<h3>LICENSE LOGIN</h3>
+
+<input id="license" placeholder="Enter License Key">
+
+<button onclick="checkLicense()">LOGIN</button>
+
+</div>
+</div>
+
+<select class="lang" id="lang" onchange="changeLang()">
+<option value="vi">VI</option>
+<option value="en">EN</option>
+</select>
+
+<div class="toggle" onclick="toggleMode()">🌙</div>
+
+<div class="box">
+
+<h2 id="title">CHECK TOKEN MD5</h2>
+
+<input id="session" placeholder="Nhập số phiên">
+
+<input id="md5" placeholder="Nhập MD5">
+
+<button onclick="run()">PHÂN TÍCH</button>
+
+<div class="result">
+
+<div><b>Cụm số:</b> <span id="groups"></span></div>
+
+<div><b>Kết quả từng cụm:</b> <span id="sums"></span></div>
+
+<div><b>Công thức:</b> <span id="formula"></span></div>
+
+<div><b>Kết quả cuối:</b> <span id="final"></span></div>
+
+<div><b>Dự đoán Chẵn/Lẻ:</b> <span id="evenodd"></span></div>
+
+<div><b>Dự đoán Tài/Xỉu:</b> <span id="taixiu"></span></div>
+
+<div><b>Dự đoán Version 2.0:</b> <span id="predictv2"></span></div>
+
+<div class="stat">
+<b>Thống kê:</b><br>
+Chẵn: <span id="evenp">0</span>% |
+Lẻ: <span id="oddp">0</span>%<br>
+Tài: <span id="taip">0</span>% |
+Xỉu: <span id="xiup">0</span>%
+</div>
+
+<div class="history" id="history"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const LICENSE_KEY="NEXORA-2026"
+
+let history=[]
+
+function checkLicense(){
+
+let key=document.getElementById("license").value
+
+if(key===LICENSE_KEY){
+
+document.getElementById("login").style.display="none"
+
+}else{
+
+alert("Sai License!")
+
+}
+
+}
+
+function toggleMode(){
+
+document.body.classList.toggle("dark")
+
+}
+
+function changeLang(){
+
+let lang=document.getElementById("lang").value
+
+if(lang=="en")
+document.getElementById("title").innerText="MD5 TOKEN CHECKER"
+else
+document.getElementById("title").innerText="CHECK TOKEN MD5"
+
+}
+
+function run(){
+
+let md5=document.getElementById("md5").value.toLowerCase()
+
+let groups=[]
+let temp=""
+
+for(let c of md5){
+
+if(!isNaN(c)) temp+=c
+else{
+
+if(temp!="") groups.push(temp)
+temp=""
+
+}
+
+}
+
+if(temp!="") groups.push(temp)
+
+document.getElementById("groups").innerText=groups.join(" | ")
+
+let sums=groups.map(g=>g.split('').reduce((a,b)=>a+Number(b),0))
+
+document.getElementById("sums").innerText=sums.join(" , ")
+
+let result=sums[0]
+let formula=sums[0]
+
+for(let i=1;i<sums.length;i++){
+
+if(i%2==1){
+result-=sums[i]
+formula+=" - "+sums[i]
+}else{
+result+=sums[i]
+formula+=" + "+sums[i]
+}
+
+}
+
+document.getElementById("formula").innerText=formula
+document.getElementById("final").innerText=result
+
+document.getElementById("evenodd").innerHTML=predictEvenOdd(result)
+document.getElementById("taixiu").innerHTML=predictTaiXiu(result)
+
+document.getElementById("predictv2").innerText=predictV2(result)
+
+history.push(result)
+
+updateStats()
+
+document.getElementById("history").innerHTML=
+history.slice(-20).map(v=>"KQ: "+v).join("<br>")
+
+}
+
+function predictEvenOdd(n){
+
+if(Math.abs(n)%2==0)
+return "<span class='red'>ĐÁNH LẺ</span>"
+else
+return "<span class='green'>ĐÁNH CHẴN</span>"
+
+}
+
+function predictTaiXiu(n){
+
+let abs=Math.abs(n)
+
+if(n>18){
+
+let v=n-1
+
+if(v%2==0)
+return "<span class='red'>ĐÁNH XỈU</span>"
+else
+return "<span class='green'>ĐÁNH TÀI</span>"
+
+}
+
+if(n<-18){
+
+let v=n+1
+
+if(Math.abs(v)%2==0)
+return "<span class='red'>ĐÁNH XỈU</span>"
+else
+return "<span class='green'>ĐÁNH TÀI</span>"
+
+}
+
+if(abs>10){
+
+if(n%2==0)
+return "<span class='green'>ĐÁNH TÀI</span>"
+else
+return "<span class='red'>ĐÁNH XỈU</span>"
+
+}
+
+return "N/A"
+
+}
+
+function predictV2(finalResult){
+
+let session=document.getElementById("session").value
+
+if(session=="") return ""
+
+let sessionSum=session
+.split('')
+.reduce((a,b)=>a+Number(b),0)
+
+let v2=finalResult-sessionSum
+
+if(v2>=0){
+
+if(v2%2==1)
+return "TÀI LẺ ("+v2+")"
+else
+return "XỈU CHẴN ("+v2+")"
+
+}else{
+
+if(Math.abs(v2)%2==1)
+return "TÀI CHẴN ("+v2+")"
+else
+return "XỈU LẺ ("+v2+")"
+
+}
+
+}
+
+function updateStats(){
+
+let even=0,odd=0,tai=0,xiu=0
+
+history.forEach(n=>{
+
+if(n%2==0) even++
+else odd++
+
+if(Math.abs(n)>10) tai++
+else xiu++
+
+})
+
+let total=history.length
+
+document.getElementById("evenp").innerText=((even/total)*100).toFixed(1)
+document.getElementById("oddp").innerText=((odd/total)*100).toFixed(1)
+document.getElementById("taip").innerText=((tai/total)*100).toFixed(1)
+document.getElementById("xiup").innerText=((xiu/total)*100).toFixed(1)
+
+}
+
+document.onkeydown=function(e){
+
+if(e.keyCode==123) return false
+
+if(e.ctrlKey && e.shiftKey && e.keyCode==73) return false
+
+}
+
+</script>
+
+</body>
+</html>
